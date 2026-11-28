@@ -11,6 +11,6 @@ class Juegomanual {
     public: 
         int iniciar(int nivel, const string& nombrejugador = "Player"); 
 
-}
+};
 
 #endif

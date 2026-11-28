@@ -13,47 +13,56 @@ int Juegomanual::iniciar(int nivel, const string& nombrejugador){
     tablero.mezclarnivel(nivel); 
 
     int movimientos =0; 
+    char dir = ' '; 
 
-    cout << "MODO MANUAL NIVEL " <<  nivel << endl; 
-    cout << "Ingresa fila y columna de la ficha a mover" << endl;
-    cout << "Ingresa -1 para salir de la partida" << endl;
+    cout << "MODO MANUAL" << endl; 
+    cout << "Nivel " << nivel << endl; 
+    cout << "MOVIMIENTOS: " << movimientos << endl; 
+    cout << "Mueva su ficha con (w/a/s/d) o (q) para salir de la partida" << endl;
 
     while (!tablero.esmeta()){
-        cout << "MOVIMIENTOS: " << movimientos << endl; 
-        cout << "COL 0 COL 1 COL 2 " << endl;
+        
         tablero.mostrarconsola(); 
+        cout << "Movimiento: " <<endl; 
+        cin >> dir; 
+        
+        dir = static_cast<char>(tolower(dir)); 
 
-        int fila = -1; 
-        int columna = -1; 
-
-        cout << "Fila de la ficha (0-2 o -1 para salir): "; 
-        if (!(cin >> fila)){
-            cin.clear(); 
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Entrada invalida. Intenta de nuevo. " << endl; 
-            continue; 
-        } else if (fila == -1){
-            cout << "Saliendo del programa..." <<endl; 
+        if (dir == 'q'){
+            cout << "Saliendo del programa..." << endl; 
             return -1; 
         }
 
-        cout << " Columna de la ficha (0-2): " << endl; 
-        if(!(cin >> columna)){
-            cin.clear(); 
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Entrada invalida. Intenta de nuevo. " << endl; 
-            continue; 
-        } 
+        //guardan en variable mas cortas en donde se encuentra la ficha vacia 
+        int fv = tablero.getfilavacia(); 
+        int cv = tablero.getcolvacia();
+        //estas variables copian la posicion de la ficha vacia
+        //despues se suma o se resta para deslizar el hueco
+        int fficha = fv; 
+        int cficha = cv; 
         
-        if (tablero.moverficha(fila, columna)){
+        if (dir == 'w' || dir == "W"){
+            fficha = fv +1;
+        } else if (dir == 's' || dir == 'S') {
+            fficha = fv -1;
+        } else if (dir == 'a' || dir = 'A'){
+            cficha = cv +1; 
+        } else if (dir == 'd' || dir == 'D'){
+            cficha = cv -1; 
+        } else {
+            cout << "Movimiento invalido. Intenta de nuevo." << endl;
+            continue; 
+        }
+
+        if (tablero.moverficha(fficha, cficha)){
             movimientos++; 
         } else {
-            cout << "Movimiento invalido. " << endl; 
+            cout << "No se puede mover en esa direccion." <<endl;
         }
     }
 
     cout << "FELICIDADES " << nombrejugador << "! Has completado el nivel " << nivel << " en " << movimientos << " movimientos." << endl;
     tablero.mostrarconsola();
     return movimientos; 
-    
+
 }   

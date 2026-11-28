@@ -14,13 +14,13 @@ namespace {
         int f() const{
             return g+h; 
         }
-    }
+    };
 
     struct compararnodo{
         bool operator()(const Nodo& a, const Nodo& b) const{
             return a.f() > b.f();
         }
-    }
+    };
 
     string serializar(const Tablero& t){
         string clave; 
@@ -45,21 +45,21 @@ vector<Tablero> SolucionAStar::resolver(const Tablero& inicial, int limitenodos)
     Nodo raiz; 
     raiz.estado = inicial; 
     raiz.g = 0; 
-    raiz.h = incial.distanciaman(); 
+    raiz.h = inicial.distanciaman(); 
     raiz.indicepadre = -1; 
 
     abierta.push(raiz); 
 
-    int df[4] = {=1, 1, 0, 0};
+    int df[4] = {-1, 1, 0, 0};
     int dc[4] = {0, 0, 1, -1};
     int expandidos = 0; 
 
-    while(!abierta.empty() && espandidos < limitenodos){
+    while(!abierta.empty() && expandidos < limitenodos){
         Nodo actual = abierta.top();
         abierta.pop(); 
 
         string claveactual = serializar(actual.estado); 
-        if(cerados.count(claveactual)){
+        if(cerrados.count(claveactual)){
             continue; 
         }
 
@@ -97,7 +97,7 @@ vector<Tablero> SolucionAStar::resolver(const Tablero& inicial, int limitenodos)
                 Nodo hijo; 
                 hijo.estado = siguiente; 
                 hijo.g = actual.g +1; 
-                hijo.h = siguente.distanciaman(); 
+                hijo.h = siguiente.distanciaman(); 
                 hijo.indicepadre = indiceactual; 
                 abierta.push(hijo); 
 

@@ -1,6 +1,7 @@
 
 #include "Tablero.h"
 #include "SolucionAStar.h"
+#include "Juegomanual.h"
 #include <bits/stdc++.h>
 
 using namespace std;
@@ -9,23 +10,18 @@ int main(){
 
     srand(static_cast<unsigned int>(time(0))); //evita advertencias del compilador
 
-    Tablero juego;
-    juego.mezclarnivel(2);  
+    int nivel = 1; 
+    cout << "ELIGE EL NIVEL: " << endl; 
+    cout << "NIVEL 1 - FACIL" << endl;
+    cout << "NIVEL 2 - DIFICIL" << endl;
+    cout << "Ingresa el nivel (1 o 2): ";
+    cin >> nivel;
 
-    cout << "TABLERO NIVEL 2 INICIAL"<< endl; 
-    juego.mostrarconsola();
+    Juegomanual partida; 
+    int totalmovimientos = partida.iniciar(nivel);
 
-    SolucionAStar solucionador;
-    vector<Tablero> solucion = solucionador.resolver(juego); 
-   
-    if(solucion.empty()){
-        cout << "No se encontro solucion dentro del limite de nodos" << endl;
-    } else { 
-        cout << "Solucion encontrada en" << (solucion.size() - 1) << "movimientos: "<<endl; 
-        for(size_t i=0; i<solucion.size(); i++){
-            cout<<"Movimiento: "<< i << endl;
-            solucion[i].mostrarconsola(); 
-        }
+    if (totalmovimientos >= 0){
+        cout << "Movimientos: " << totalmovimientos << endl; 
     }
     return 0; 
 }

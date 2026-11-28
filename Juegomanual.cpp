@@ -41,14 +41,14 @@ int Juegomanual::iniciar(int nivel, const string& nombrejugador){
         int fficha = fv; 
         int cficha = cv; 
         
-        if (dir == 'w' || dir == "W"){
-            fficha = fv +1;
-        } else if (dir == 's' || dir == 'S') {
+        if (dir == 'w' || dir == 'W'){
             fficha = fv -1;
-        } else if (dir == 'a' || dir = 'A'){
-            cficha = cv +1; 
-        } else if (dir == 'd' || dir == 'D'){
+        } else if (dir == 's' || dir == 'S') {
+            fficha = fv +1;
+        } else if (dir == 'a' || dir == 'A'){
             cficha = cv -1; 
+        } else if (dir == 'd' || dir == 'D'){
+            cficha = cv +1; 
         } else {
             cout << "Movimiento invalido. Intenta de nuevo." << endl;
             continue; 

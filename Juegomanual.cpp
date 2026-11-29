@@ -1,5 +1,6 @@
 
 #include "Juegomanual.h"
+#include "SolucionAStar.h"
 #include <bits/stdc++.h>
 
 using namespace std; 
@@ -15,24 +16,60 @@ int Juegomanual::iniciar(int nivel, const string& nombrejugador, Puntuaciones& p
     int movimientos =0; 
     char dir = ' '; 
 
-    cout << "MODO MANUAL" << endl; 
-    cout << "Nivel " << nivel << endl; 
-    cout << "Jugador: " <<nombrejugador << endl;
-    cout << "MOVIMIENTOS: " << movimientos << endl; 
-    cout << "Mueva su ficha con (w/a/s/d) o (q) para salir de la partida" << endl;
+    cout << "MODO MANUAL - NIVEL " << nivel << endl; 
+    cout << "JUGADOR: " <<nombrejugador << "| MOVIMIENTOS: " << movimientos << endl;
+    cout << "USE (w/a/s/d) PARA MOVER SU FICHA" << endl;
+    cout << "USE (q) PARA TERMINAR LA PARTIDA" << endl;
+    cout << "USE (n) PARA UN NUEVO JUEGO" << endl;
+    cout << "USE (h) PARA UNA PISTA" << endl;
     puntajes.mostrartop(5); 
 
     while (!tablero.esmeta()){
         
         tablero.mostrarconsola(); 
         cout << "Movimiento: " <<endl; 
-        cin >> dir; 
-        
+        cin >> dir;
+         
         dir = static_cast<char>(tolower(dir)); 
 
         if (dir == 'q'){
-            cout << "Saliendo del programa..." << endl; 
+            cout << "TERMINASTE LA PARTIDA..." << endl; 
             return -1; 
+        } else if (dir == 'n'){
+            tablero.mezclarnivel(nivel);
+            movimientos = 0; 
+            cout << "NUEVO JUEGO" << endl;
+            continue; 
+        } else if (dir == 'h'){
+            SolucionAStar ayudante; 
+            vector<Tablero> camino = ayudante.resolver(tablero);
+             
+            if(camino.size() >= 2){
+                int fvactual = tablero.getfilavacia(); 
+                int cvactual = tablero.getcolvacia(); 
+                int fvsig = camino[1].getfilavacia(); 
+                int cvsig = camino[1].getcolvacia(); 
+
+                int fichafila = fvsig; 
+                int fichacol = cvsig; 
+                int fichanum = tablero.getvalor(fichafila, fichacol);
+
+                string direcciontxt = ""; 
+                if(fvsig < fvactual){
+                    direcciontxt = "ABAJO (s)";
+                } else if(fvsig > fvactual){
+                    direcciontxt = "ARRIBA (w)";
+                } else if (cvsig < cvactual){
+                    direcciontxt = "DERECHA (d)";
+                } else if (cvsig > cvactual){
+                    direcciontxt = "IZQUIERDA (a)";
+                }
+
+                cout << "PISTA: mueve la ficha [" << to_string(fichanum) << "] hacia " << direcciontxt << endl;
+            } else {
+                cout << "No se pudo generar una pista" << endl;
+            }
+             continue; 
         }
 
         //guardan en variable mas cortas en donde se encuentra la ficha vacia 

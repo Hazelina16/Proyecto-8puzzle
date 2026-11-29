@@ -4,7 +4,7 @@
 
 using namespace std; 
 
-int Juegomanual::iniciar(int nivel, const string& nombrejugador){
+int Juegomanual::iniciar(int nivel, const string& nombrejugador, Puntuaciones& puntajes){
     if(nivel !=1 && nivel !=2){
         nivel =1; 
     }
@@ -17,8 +17,10 @@ int Juegomanual::iniciar(int nivel, const string& nombrejugador){
 
     cout << "MODO MANUAL" << endl; 
     cout << "Nivel " << nivel << endl; 
+    cout << "Jugador: " <<nombrejugador << endl;
     cout << "MOVIMIENTOS: " << movimientos << endl; 
     cout << "Mueva su ficha con (w/a/s/d) o (q) para salir de la partida" << endl;
+    puntajes.mostrartop(5); 
 
     while (!tablero.esmeta()){
         
@@ -61,8 +63,13 @@ int Juegomanual::iniciar(int nivel, const string& nombrejugador){
         }
     }
 
+    int puntosganados = puntajes.calcularpuntos(nivel, movimientos); 
     cout << "FELICIDADES " << nombrejugador << "! Has completado el nivel " << nivel << " en " << movimientos << " movimientos." << endl;
+    cout << "Tu puntuacion es: " << puntosganados << endl;
     tablero.mostrarconsola();
+
+    puntajes.guardarpuntos(nombrejugador, nivel, movimientos); 
+    puntajes.mostrartop(10); 
     return movimientos; 
 
 }   

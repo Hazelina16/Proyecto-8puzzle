@@ -178,3 +178,40 @@ int Tablero::getfilavacia() const{
 int Tablero::getcolvacia() const{
     return columnavacia; 
 }
+
+int Tablero::distanciaman(const int meta[3][3]) const{
+    int suma =0; 
+    for(int f=0; f<3; f++){
+        for(int c=0; c<3; c++){
+            int ficha = matriz[f][c]; 
+            if(ficha == 0){
+                continue; 
+            }
+
+            int metafila =0; 
+            int metacol =0; 
+            for(int mf=0; mf<3; mf++){
+                for(int mc=0; mc<3; mc++){
+                    if(meta[mf][mc] == ficha){
+                        metafila = mf; 
+                        metacol= mc; 
+                    }
+                }
+            }
+
+            int diffila = f - metafila; 
+            if(diffila < 0){
+                diffila = -diffila; 
+            }
+
+            int difcol = c - metacol; 
+            if (difcol < 0){
+                difcol = -difcol; 
+            }
+
+            suma = suma + diffila + difcol; 
+        }
+    }
+
+    return suma; 
+}

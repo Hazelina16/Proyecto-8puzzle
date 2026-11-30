@@ -27,6 +27,7 @@ class Tablero {
         int getcolvacia() const;
         void mezclarnivel(int nivel);
         int distanciaman() const; 
+        int distanciaman(const int meta[3][3]) const; 
 };
 
 #endif

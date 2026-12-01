@@ -15,7 +15,61 @@ void leermatriz(const string& titulo, int destino[3][3]){
     }
 }
 
+bool matrizvalida(const int m[3][3]){
+    bool vistos[9]; 
+    for(int i=0; i<9; i++){
+        vistos[i] = false; 
+    }
 
+    for(int i=0; i<3; i++){
+        for(int j=0; j<3; j++){
+            int val = m[i][j];
+            if(val < 0 || val > 8){
+                return false;
+            }
+            if(vistos[val]){
+                return false; 
+            }
+            vistos[val] = true; 
+        }
+    }
+    return true; 
+}
+
+int contarinversiones( const int m[3][3]){
+    int arreglo[9]; 
+    int ind = 0; 
+    for(int i=0; i<3; i++){
+        for(int j=0; j<3; j++){
+            arreglo[ind] = m[i][j];
+            ind++; 
+        }
+    }
+
+    int inversiones =0; 
+    for(int i=0; i<9; i++){
+        for(int j= i+1; j<9; j++){
+            if(arreglo[i] != 0 && arreglo[j] != 0 && arreglo[i] > arreglo[j]){
+                inversiones++; 
+            }
+        }
+    }
+    return inversiones; 
+}
+
+bool tienensolucion(const Tablero& inicio, const int meta[3][3]){
+    int matrizinicio[3][3];
+    for(int i=0; i<3; i++){
+        for(int j=0; j<3; j++){
+            matrizinicio[i][j] = inicio.getvalor(i, j); 
+        }
+    }
+
+    int invinicio = contarinversiones(matrizinicio);
+    int invmeta = contarinversiones(meta); 
+
+    return (invinicio%2) == (invmeta%2); 
+}
 
 void imprimirmatriz(const int m[3][3]){
     for (int i=0; i<3; i++){
@@ -47,6 +101,10 @@ int Juegoauto::iniciar(int nivel){
     if (opcioninicio == 2){
         int matrizinicio [3][3]; 
         leermatriz("CONFIGURA TU ESTADO INICIAL" , matrizinicio); 
+        if(!matrizvalida(matrizinicio)){
+            cout << "ERROR. POR FAVOR INGRESA NUMEROS SIN REPETIR." << endl;
+            return -1; 
+        }
         inicio = Tablero(matrizinicio); 
     } else {
         inicio.mezclarnivel(nivel); 
@@ -64,7 +122,17 @@ int Juegoauto::iniciar(int nivel){
     cin >> opcionmeta; 
 
     if (opcionmeta == 2){
-        leermatriz("CONFIGURA TU ESTADO META", meta); 
+        int metapersonalizada[3][3]; 
+        leermatriz("CONFIGURA TU ESTADO META", metapersonalizada); 
+        if(!matrizvalida(metapersonalizada)){
+            cout << "ERROR. POR FAVOR INGRESA NUMERO SIN REPETIR." << endl; 
+            return -1; 
+        }
+        for(int i=0; i<3; i++){
+            for(int j=0; j<3; j++){
+                meta[i][j] = metapersonalizada[i][j]; 
+            }
+        }
     }
 
     cout << "TABLERO INICIAL" << endl; 
@@ -73,9 +141,13 @@ int Juegoauto::iniciar(int nivel){
     cout << "META DESEADA " << endl; 
     imprimirmatriz(meta); 
 
+    if(!tienensolucion(inicio, meta)){
+        cout << "LO SIENTO. NO ES POSIBLE LLEGAR A UNA SOLUCION." << endl;
+        return -1;
+    }
 
     SolucionAStar solucionador; 
-    vector<Tablero> pasos = solucionador.resolver(inicio, meta); 
+    vector<Tablero> pasos = solucionador.resolver(inicio, meta, 150000); 
 
     if (pasos.empty()){
         cout << "No se encontro ninguna solucion." <<endl;

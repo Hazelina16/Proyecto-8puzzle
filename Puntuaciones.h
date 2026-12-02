@@ -6,7 +6,8 @@
 using namespace std; 
 
 struct Registro{
-    string nombre; 
+    string nombre;
+    string fecha;  
     int nivel;
     int movimientos; 
     int puntos; 
@@ -15,6 +16,9 @@ struct Registro{
 class Puntuaciones{
     private:
         string archivo;
+        string obtenerfecha() const;
+        vector<Registro> leerarchivo() const; 
+        void escribirarchivo(const vector<Registro>& lista) const; 
     public: 
         Puntuaciones(const string& nombrearchivo = "puntuaciones.txt"); 
 

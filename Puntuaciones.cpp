@@ -4,23 +4,40 @@
 
 using namespace std; 
 
+
+//Convierte el nombre a minusculas
+string minusculas(const string& texto){
+    string resultado = texto; 
+    for(size_t i=0; i<resultado.size(); i++){
+        resultado[i] = static_cast<char>(tolower(static_cast<unsigned char>(resultado[i]))); 
+    }
+    return resultado; 
+}
+
+//Compara los nombres de los jugadores ignorando mayusculas
+bool compararnombre(const string& a, const string& b){
+    return minusculas(a) == minusculas(b); 
+}
+
+//Ordena los puntajes de mayor a menor, y luego por nombre si empatan 
 bool compararmaymen(const Registro& a, const Registro& b){
     if(a.puntos != b.puntos){
         return a.puntos > b.puntos; 
     }
 
-    return a.nombre < b.nombre; 
+    return minusculas(a.nombre) < minusculas(b.nombre); 
 }
 
 Puntuaciones::Puntuaciones(const string& nombrearchivo){
     archivo = nombrearchivo; 
 }
 
+//Obtiene la fecha actual del sistema (AAAA-MM-DD)
 string Puntuaciones::obtenerfecha() const{
     time_t tiempoactual = time(0); 
     tm* tiempo = localtime(&tiempoactual);
 
-    if(tiempoactual == 0){
+    if(tiempo== 0){
         return "Fecha desconocida"; 
     }
 
@@ -41,10 +58,12 @@ string Puntuaciones::obtenerfecha() const{
     return to_string(anio) + "-" + mestexto + "-" + diatexto;
 }
 
+
+//Calcula los puntos obtenidos en base al nivel y el numero de movimientos
 int Puntuaciones::calcularpuntos(int nivel, int movimientos) const {
     int base = 100; 
     if (nivel == 2){
-        base = 100;
+        base = 200;
     }
 
     int penalizacion = movimientos * 5; 
@@ -57,6 +76,8 @@ int Puntuaciones::calcularpuntos(int nivel, int movimientos) const {
     return total; 
 }
 
+
+//Lee el archivo de puntuaciones con los registros almacenados
 vector<Registro> Puntuaciones::leerarchivo() const{
     vector<Registro> lista; 
 
@@ -66,7 +87,7 @@ vector<Registro> Puntuaciones::leerarchivo() const{
     }
 
     Registro reg; 
-    while(entrada >> reg.nombre >> reg.nivel >> reg.movimientos >> reg.puntos){
+    while(entrada >> reg.nombre >> reg.nivel >> reg.movimientos >> reg.puntos >> reg.fecha){
         lista.push_back(reg); 
     }
 
@@ -74,6 +95,7 @@ vector<Registro> Puntuaciones::leerarchivo() const{
     return lista; 
 }
 
+//Escribe en el archivo todos los registros de puntuaciones
 void Puntuaciones::escribirarchivo(const vector<Registro>& lista) const{
     ofstream salida(archivo); 
     if(!salida.is_open()){
@@ -82,12 +104,14 @@ void Puntuaciones::escribirarchivo(const vector<Registro>& lista) const{
     }
 
     for (size_t i=0; i<lista.size(); i++){
-        salida << lista[i].nombre << " " << lista[i].nivel << " " << lista[i].movimientos << " " << lista[i].puntos << endl;
+        salida << lista[i].nombre << " " << lista[i].nivel << " " << lista[i].movimientos 
+               << " " << lista[i].puntos << " " << lista[i].fecha << endl;
     }
 
     salida.close(); 
 }
 
+//Guarda y acumulas los puntos para el mismo jugador respetando los niveles
 void Puntuaciones::guardarpuntos(const string& nombre, int nivel, int movimientos){
     if(movimientos < 0){
         return;
@@ -95,7 +119,7 @@ void Puntuaciones::guardarpuntos(const string& nombre, int nivel, int movimiento
 
     string nombrelimpio = nombre; 
     if(nombrelimpio.empty()){
-        nombrelimpio = "Jugador";
+        nombrelimpio = "Anonimo";
     }
 
     for (size_t i=0; i<nombrelimpio.size(); i++){
@@ -106,17 +130,15 @@ void Puntuaciones::guardarpuntos(const string& nombre, int nivel, int movimiento
 
     int puntos = calcularpuntos(nivel, movimientos);
     string fechahoy = obtenerfecha();
-
     vector<Registro> lista = leerarchivo();
     bool encontrado = false;
+
     for(size_t i=0; i<lista.size(); i++){
-        if(lista[i].nombre == nombrelimpio && lista[i].nivel == nivel){
+        if(compararnombre(lista[i].nombre, nombrelimpio) && lista[i].nivel == nivel){
+            lista[i].puntos = lista[i].puntos +puntos; 
+            lista[i].movimientos = lista[i].movimientos + movimientos; 
+            lista[i].fecha = fechahoy;
             encontrado = true;
-            if(puntos > lista[i].puntos){
-                lista[i].movimientos = movimientos;
-                lista[i].puntos = puntos;
-                lista[i].fecha = fechahoy;
-            }
             break;
         }
     }
@@ -132,6 +154,7 @@ void Puntuaciones::guardarpuntos(const string& nombre, int nivel, int movimiento
     escribirarchivo(lista);
 }
 
+
 vector<Registro> Puntuaciones::cargarordenadas() const{
     vector<Registro> lista = leerarchivo(); 
     sort(lista.begin(), lista.end(), compararmaymen);
@@ -139,6 +162,7 @@ vector<Registro> Puntuaciones::cargarordenadas() const{
     return lista; 
 }
 
+//Muestra en pantalla los mejores puntajes
 void Puntuaciones::mostrartop(int limite) const{
     vector<Registro> lista = cargarordenadas(); 
 
@@ -148,8 +172,9 @@ void Puntuaciones::mostrartop(int limite) const{
         return; 
     }
 
-    for(size_t i=0; i<lista.size() && i<limite; i++){
-        cout << i+1 << ". " << lista[i].nombre << " | Nivel: " << lista[i].nivel << " | Movimientos: " << lista[i].movimientos 
+    for(size_t i=0; i<lista.size() && i<static_cast<size_t>(limite); i++){
+        cout << i+1 << ". " << lista[i].nombre << " | Nivel: " << lista[i].nivel 
+             << " | Movimientos: " << lista[i].movimientos 
              << " | Puntos: " << lista[i].puntos 
              << " | Fecha: " << lista[i].fecha << endl;
     }

@@ -52,6 +52,10 @@ int main(){
         cout << "Deseas seguir jugando? (s/n)"<< endl;
         cin >> res; 
         res = static_cast<char>(tolower(res)); 
+        if(res != 's' && res != 'n'){
+            cout << "Opcion no valida. Saliendo del programa..." << endl;
+            res = 'n'; 
+        }
 
     } while (res == 's'); 
     

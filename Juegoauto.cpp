@@ -4,14 +4,18 @@
 
 using namespace std; 
 
+//constructor: inicializa la clase base modojuego
 Juegoauto::Juegoauto(int nivelinicial):ModoJuego(nivelinicial, "MODO AUTOMATICO"){}
 
+//destructor
 Juegoauto::~Juegoauto(){}
 
+//muestra en consola el titulo del modo automatico 
 void Juegoauto::mostrarinfo() const{
     cout << "MODO AUTOMATICO - NIVEL " << nivel << endl; 
 }
 
+//solicita al usuario los 9 valores de la matriz personalizada
 void leermatriz(const string& titulo, int destino[3][3]){
     cout << titulo << endl;
     cout << "ESCRIBE TU MATRIZ (0-8 donde 0 es el espacio en balnco): " << endl; 
@@ -23,6 +27,7 @@ void leermatriz(const string& titulo, int destino[3][3]){
     }
 }
 
+//verifica que la matriz contenga exactamente los numeros del 0 al 8 sin repetir
 bool matrizvalida(const int m[3][3]){
     bool vistos[9]; 
     for(int i=0; i<9; i++){
@@ -44,6 +49,7 @@ bool matrizvalida(const int m[3][3]){
     return true; 
 }
 
+//cuenta el numero de inversiones en el tablero para comprobrar solubilidad 
 int contarinversiones( const int m[3][3]){
     int arreglo[9]; 
     int ind = 0; 
@@ -65,6 +71,7 @@ int contarinversiones( const int m[3][3]){
     return inversiones; 
 }
 
+//comprueba si es posible pasar del tablero inicial a la meta segun la paridad de inversiones 
 bool tienensolucion(const Tablero& inicio, const int meta[3][3]){
     int matrizinicio[3][3];
     for(int i=0; i<3; i++){
@@ -79,6 +86,7 @@ bool tienensolucion(const Tablero& inicio, const int meta[3][3]){
     return (invinicio%2) == (invmeta%2); 
 }
 
+//imprime una matriz 3x3  
 void imprimirmatriz(const int m[3][3]){
     for (int i=0; i<3; i++){
         for (int j=0; j<3; j++){
@@ -91,7 +99,9 @@ void imprimirmatriz(const int m[3][3]){
     }
 }
 
+//configura inicio y meta, valida la solubilidad, ejecuta A* y muestra la secuencia de pasos 
 int Juegoauto::ejecutar(const string& nombrejugador, Puntuaciones& puntajes){
+    //si se llega a ingresar un numero invalido se ingresa al nivel 1 por default 
     if(nivel !=1 && nivel !=2){
         nivel =1;
     }
@@ -99,6 +109,7 @@ int Juegoauto::ejecutar(const string& nombrejugador, Puntuaciones& puntajes){
     int opcioninicio = 1; 
     int opcionmeta =1; 
 
+    //'menu' de informacion y seleccion del modo
     cout << "MODO AUTOMATICO - NIVEL " << nivel << endl;
     cout << "ELIGE EL PUNTO DE INICIO: " << endl; 
     cout << "1. GENERADO AUTOMATICAMENTE" << endl; 
@@ -118,12 +129,14 @@ int Juegoauto::ejecutar(const string& nombrejugador, Puntuaciones& puntajes){
         inicio.mezclarnivel(nivel); 
     }
 
+    //meta por defecto
     int meta[3][3] = {
         {1,2,3},
         {4,5,6}, 
         {7,8,0}
     }; 
 
+    //menu para la seleccion del modo de la meta
     cout << "ELIGE LA META: " << endl; 
     cout << "1. META AUTOMATICA" << endl;
     cout << "2. META PERSONALIZADA" << endl; 
@@ -143,17 +156,21 @@ int Juegoauto::ejecutar(const string& nombrejugador, Puntuaciones& puntajes){
         }
     }
 
+    //muestra el tablero inicial
     cout << "TABLERO INICIAL" << endl; 
     inicio.mostrarconsola(); 
 
+    //muestra la meta deseada
     cout << "META DESEADA " << endl; 
     imprimirmatriz(meta); 
 
+    //verifica que si haya una solucion entre el inicio y la meta
     if(!tienensolucion(inicio, meta)){
         cout << "LO SIENTO. NO ES POSIBLE LLEGAR A UNA SOLUCION." << endl;
         return -1;
     }
 
+    //ejecuta el algoritmo A* 
     SolucionAStar solucionador; 
     vector<Tablero> pasos = solucionador.resolver(inicio, meta, 150000); 
 
@@ -162,6 +179,7 @@ int Juegoauto::ejecutar(const string& nombrejugador, Puntuaciones& puntajes){
         return -1; 
     }
 
+    //imprime el total de movimientos y cada pasos desde el inicio
     int totalmovimientos = static_cast<int> (pasos.size()) -1; 
     cout << "Solucion encontrada en " << totalmovimientos << "movimientos." <<endl;
 

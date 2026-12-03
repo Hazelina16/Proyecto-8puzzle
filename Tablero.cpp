@@ -4,12 +4,15 @@
 
 using namespace std;
 
+
+//incializa el tablero con la matriz base
 Tablero::Tablero(){
     int base[3][3] = {
         {1,2,3},
         {4,5,6},
         {7,8,0}};
 
+    //copia la matriz base a la matriz del tablero
     for(int i=0; i<3; i++){
         for(int j=0; j<3; j++){
             matriz[i][j] = base[i][j];
@@ -19,6 +22,7 @@ Tablero::Tablero(){
 
 }
 
+//carga la matriz personalizada y localiza el espacio vacio
 Tablero::Tablero(const int inicial[3][3]){
     for(int i=0; i<3; i++){
         for(int j=0; j<3; j++){
@@ -32,6 +36,7 @@ Tablero::Tablero(const int inicial[3][3]){
     actposicionvacia();
 }
 
+//busca en la matriz el espacio vacio y actualiza las variables
 void Tablero::actposicionvacia(){
     for(int i=0; i<3; i++){
         for(int j=0; j<3; j++){
@@ -44,6 +49,7 @@ void Tablero::actposicionvacia(){
     }
 }
 
+//imprime el tablero
 void Tablero::mostrarconsola(){
     for(int i=0; i<3; i++){
         for(int j=0; j<3; j++){
@@ -57,14 +63,21 @@ void Tablero::mostrarconsola(){
     }
 }
 
+//mueve la ficha ubicada en la fila y columna especificadas hacia el espacio en blanco
 bool Tablero::moverficha(int fila, int columna){
+
+    //verifica que la fila y la columna esten dentro de los limites de la matriz
     if(fila<0 || fila>=3 || columna<0 || columna>=3){
         return false; 
     }
+
+    //comprueba que la casilla este a la distancia manhattan de la casilla vacia
     int distmanhattan = abs(fila - filavacia) + abs(columna - columnavacia); //uso "abs" para sacar el valor absoluto de la resta
     if(distmanhattan != 1){
         return false; 
     }
+
+    //intercambia la ficha seleccionada con el espacio vacio y actualiza las variables
     matriz[filavacia][columnavacia] = matriz[fila][columna];
     matriz[fila][columna] = 0;
     filavacia = fila; 
@@ -72,6 +85,7 @@ bool Tablero::moverficha(int fila, int columna){
     return true;
 }
 
+//verifica que el estado actual de la matriz caincida con la meta 
 bool Tablero::esmeta(const int meta[3][3]) const{
     for(int i=0; i<3; i++){
         for(int j=0; j<3; j++){
@@ -83,6 +97,7 @@ bool Tablero::esmeta(const int meta[3][3]) const{
     return true;
 }
 
+//devuelve el valor de la ficha en la fila y columna especificadas o -1 si esta fuera de rango
 int Tablero::getvalor(int fila, int columna) const{
     if(fila<0 || fila>=3 || columna<0 || columna>=3){
         return -1; 
@@ -90,6 +105,7 @@ int Tablero::getvalor(int fila, int columna) const{
     return matriz[fila][columna];
 }
 
+//mezcla la matriz de forma aleatoria segun el nivel 
 void Tablero::mezclarnivel(int nivel){
 
     int minmov; 
@@ -128,8 +144,10 @@ void Tablero::mezclarnivel(int nivel){
         maxmov = 25; 
     }
 
+    //calcula un numero aleatorio de movimientos segun el nivel
     totalmov = minmov + (rand()%(maxmov - minmov + 1));
 
+    //ejecuta los movimientos aleatorios
     while (movrealizados < totalmov){
         int direccion = rand()%4; 
         int filacan = filavacia + dfila[direccion]; 
@@ -151,6 +169,7 @@ void Tablero::mezclarnivel(int nivel){
 
 }
 
+//calcula la distancia manhattan total respecto a la meta base 
 int Tablero::distanciaman() const{
     int suma = 0; 
     for(int i=0; i<3; i++){
@@ -166,6 +185,7 @@ int Tablero::distanciaman() const{
     return suma;
 }
 
+//sobrecarga: comprueba si el tablero esta resuelto a la meta base 
 bool Tablero::esmeta() const{
     int base[3][3] = {
         {1,2,3},
@@ -175,6 +195,7 @@ bool Tablero::esmeta() const{
     return esmeta(base);
 }
 
+//devuelven la fila y columna donde se encuentra el espacio vacio
 int Tablero::getfilavacia() const{
     return filavacia; 
 }
@@ -183,6 +204,7 @@ int Tablero::getcolvacia() const{
     return columnavacia; 
 }
 
+//sobrecarga: calcula la distancia man respecto a una meta personalizada
 int Tablero::distanciaman(const int meta[3][3]) const{
     int suma =0; 
     for(int f=0; f<3; f++){
@@ -192,6 +214,7 @@ int Tablero::distanciaman(const int meta[3][3]) const{
                 continue; 
             }
 
+            //busca la posicion de ficha dentro de la matriz meta
             int metafila =0; 
             int metacol =0; 
             for(int mf=0; mf<3; mf++){

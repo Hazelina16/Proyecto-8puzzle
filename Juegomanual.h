@@ -4,13 +4,17 @@
 
 #include "Tablero.h"
 #include "Puntuaciones.h"
+#include "Modojuego.h"
 #include <bits/stdc++.h>
 
 using namespace std; 
 
-class Juegomanual {
+class Juegomanual:public ModoJuego{
     public: 
-        int iniciar(int nivel, const string& nombrejugador, Puntuaciones& puntajes); 
+        Juegomanual(int nivelinicial); 
+        virtual ~Juegomanual();
+        void mostrarinfo() const override; 
+        int ejecutar(const string& nombrejugador, Puntuaciones& puntajes) override; 
 
 };
 

@@ -5,7 +5,19 @@
 
 using namespace std; 
 
-int Juegomanual::iniciar(int nivel, const string& nombrejugador, Puntuaciones& puntajes){
+Juegomanual::Juegomanual(int nivelinicial):ModoJuego(nivelinicial, "MODO MANUAL"){}
+
+Juegomanual::~Juegomanual(){}
+
+void Juegomanual::mostrarinfo() const{
+    cout << "MODO MANUAL - NIVEL " << nivel << endl; 
+    cout << "USE (w/a/s/d) PARA MOVER SU FICHA" << endl;
+    cout << "USE (q) PARA TERMINAR LA PARTIDA" << endl;
+    cout << "USE (n) PARA UN NUEVO JUEGO" << endl;
+    cout << "USE (h) PARA UNA PISTA" << endl;
+}
+
+int Juegomanual::ejecutar(const string& nombrejugador, Puntuaciones& puntajes){
     if(nivel !=1 && nivel !=2){
         nivel =1; 
     }
@@ -15,16 +27,11 @@ int Juegomanual::iniciar(int nivel, const string& nombrejugador, Puntuaciones& p
 
     int movimientos =0; 
     char dir = ' '; 
-
-    cout << "MODO MANUAL - NIVEL " << nivel << endl; 
-    cout << "JUGADOR: " <<nombrejugador << "| MOVIMIENTOS: " << movimientos << endl;
-    cout << "USE (w/a/s/d) PARA MOVER SU FICHA" << endl;
-    cout << "USE (q) PARA TERMINAR LA PARTIDA" << endl;
-    cout << "USE (n) PARA UN NUEVO JUEGO" << endl;
-    cout << "USE (h) PARA UNA PISTA" << endl;
-    puntajes.mostrartop(5); 
-
+    
     while (!tablero.esmeta()){
+        
+        cout<< "TABLERO:" << endl;
+        cout<< " " << endl;
         
         tablero.mostrarconsola(); 
         cout << "Movimiento: " <<endl; 

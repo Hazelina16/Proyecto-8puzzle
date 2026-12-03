@@ -4,6 +4,14 @@
 
 using namespace std; 
 
+Juegoauto::Juegoauto(int nivelinicial):ModoJuego(nivelinicial, "MODO AUTOMATICO"){}
+
+Juegoauto::~Juegoauto(){}
+
+void Juegoauto::mostrarinfo() const{
+    cout << "MODO AUTOMATICO - NIVEL " << nivel << endl; 
+}
+
 void leermatriz(const string& titulo, int destino[3][3]){
     cout << titulo << endl;
     cout << "ESCRIBE TU MATRIZ (0-8 donde 0 es el espacio en balnco): " << endl; 
@@ -83,7 +91,7 @@ void imprimirmatriz(const int m[3][3]){
     }
 }
 
-int Juegoauto::iniciar(int nivel){
+int Juegoauto::ejecutar(const string& nombrejugador, Puntuaciones& puntajes){
     if(nivel !=1 && nivel !=2){
         nivel =1;
     }

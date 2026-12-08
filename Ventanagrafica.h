@@ -6,6 +6,8 @@
 #include <bits/stdc++.h> 
 #include "Tablero.h"
 #include "SolucionAStar.h"
+#include "ModoJuego.h"
+#include "Puntuaciones.h"
 
 using namespace std; 
 
@@ -17,22 +19,35 @@ class Ventanagrafica{
 
         Tablero tablero; 
         SolucionAStar solucionador; 
+        Puntuaciones puntuaciones; 
+        ModoJuego* modoactualptr;
+
         int nivel; 
         int movimientos; 
-        string mensajeestado; 
-        string textopista; 
+        int puntajeacumulado;
         int fichapistafila; 
         int fichapistacol; 
+
+        string nombrejugador;
+        string modoactual; 
+        string mensajeestado; 
+        string textopista; 
+        string textoresumenpuntajes;
+
+        bool escribiendonombres; 
+        bool modoautoactivo;  
+
         vector<Tablero> rutasolucion; 
         size_t indicepaso; 
-        bool modoautoactivo; 
-
+        
         sf::FloatRect areatablero;
+        sf::FloatRect cajanombre; 
         sf::FloatRect btnnuevo;
         sf::FloatRect btnpista;
         sf::FloatRect btnauto;
         sf::FloatRect btnpaso;
         sf::FloatRect btnnivel;
+        sf::FloatRect btnpuntajes; 
 
         void cargarfuentesistema(); 
         void calculargeometria(); 
@@ -43,6 +58,8 @@ class Ventanagrafica{
         void avanzarpasoauto(); 
         void moverficha(int fila, int cola); 
         void moverpordireccion(int dfila, int dcol); 
+        void registrarvictoriaenarchivo();
+         void consultarpuntajestxt();
 
         void procesareventos(); 
         void manejarclic(float x, float y); 
@@ -52,7 +69,8 @@ class Ventanagrafica{
         void dibujartextocentrado(const string& texto, float cx, float cy, unsigned int tamano, sf::Color color, bool negrita = false); 
         
     public: 
-        Ventanagrafica(int nivelinicial=1); 
+        Ventanagrafica(int nivelinicial); 
+        ~Ventanagrafica(); 
         void ejecutar(); 
 }; 
 
